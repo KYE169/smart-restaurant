@@ -1,9 +1,28 @@
+import seedMenu from "./data/seedMenu";
+import { RESTAURANT, CATEGORIES } from "./config";
+import { money, capitalize } from "./utils/format";
+
 function App() {
   return (
     <div className="container">
-      <h1>🌾 Prairie Table</h1>
-      <p>Setup complete. Ready to build!</p>
-      <button className="btn">Test button</button>
+      <h1>🌾 {RESTAURANT.name}</h1>
+      <p className="muted">{RESTAURANT.hours}</p>
+
+      {CATEGORIES.map((category) => (
+        <section key={category}>
+          <h2>{capitalize(category)}</h2>
+          <ul>
+            {seedMenu
+              .filter((item) => item.category === category)
+              .map((item) => (
+                <li key={item.id}>
+                  {item.emoji} {item.name} - {money(item.price)}
+                  {item.dietary.includes("vegan") && " 🌱"}
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }
