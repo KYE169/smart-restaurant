@@ -1,8 +1,13 @@
 import seedMenu from "./data/seedMenu";
 import { RESTAURANT, CATEGORIES } from "./config";
 import { money, capitalize } from "./utils/format";
+import { useEffect } from "react";
+import { getMenu } from "./api/api";
 
 function App() {
+    useEffect(() => {
+    getMenu().then((menu) => console.log("Menu from fake API:", menu));
+  }, []);
   return (
     <div className="container">
       <h1>🌾 {RESTAURANT.name}</h1>
