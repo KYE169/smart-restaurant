@@ -1,5 +1,5 @@
 export const RESTAURANT = {
-    name: "Place Holder",
+  name: "Place Holder",
   phone: "(123) 456-7890",
   address: "123 Main Street",
   hours: "Mon–Thu 11am–10pm, Fri–Sat 11am–11pm, Sun 10am–9pm",

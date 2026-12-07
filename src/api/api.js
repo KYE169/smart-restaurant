@@ -6,13 +6,13 @@ import { TAX_RATE, DELIVERY_FEE, ORDER_STATUSES } from "../config";
 
 
 const KEYS = {
-    menu: "pt_menu",
-    orders: "pt_orders",
-    reservations: "pt_reservations",
+  menu: "pt_menu",
+  orders: "pt_orders",
+  reservations: "pt_reservations",
 };
 
 // pretending like it takes time
-const delay = (ms = 300) => new Promise((resolve) => setTimeout (resolve, ms));
+const delay = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // reads list from localstorage, if nothings there it will read the fallback
 function load(key, fallback) {
@@ -47,8 +47,8 @@ export async function createMenuItem(item) {
   await delay();
   const menu = load(KEYS.menu, seedMenu);
   const nextID = Math.max(0, ...menu.map((m) => m.id)) + 1;
-  const newItem = {...item, id: nextID, price: Number(item.price)};
-  save(KEYS.menu,[...menu, newItem]);
+  const newItem = { ...item, id: nextID, price: Number(item.price) };
+  save(KEYS.menu, [...menu, newItem]);
   return newItem;
 }
 
@@ -57,10 +57,10 @@ export async function updateMenuItem(id, changes) {
   await delay();
   const menu = load(KEYS.menu, seedMenu);
   const existing = menu.find((m) => m.id === Number(id));
-  if (! existing) throw new Error("menu item not found!!!");
+  if (!existing) throw new Error("menu item not found!!!");
 
 
-  const updated = {... existing, ... changes, id: existing.id};
+  const updated = { ...existing, ...changes, id: existing.id };
   updated.price = Number(updated.price);
 
   save(KEYS.menu, menu.map((m) => (m.id === existing.id ? updated : m)));
@@ -178,7 +178,7 @@ export async function getReservations() {
 export async function updateReservationStatus(id, status) {
   await delay();
   const reservations = load(KEYS.reservations, []);
-  const updated = reservations.map((r) => (r.id == Number(id) ? {...r, status} : r));
+  const updated = reservations.map((r) => (r.id == Number(id) ? { ...r, status } : r));
   save(KEYS.reservations, updated);
 }
 

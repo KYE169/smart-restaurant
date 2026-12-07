@@ -11,6 +11,7 @@ function Navbar() {
             <NavLink to="/reservations">Reservations</NavLink>
             <NavLink to="/track">Track Order</NavLink>
             <NavLink to="/cart">Cart ({itemCount})</NavLink>
+            <NavLink to="/admin">Admin</NavLink>
         </nav>
     );
 }
