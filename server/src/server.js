@@ -4,6 +4,7 @@ import "dotenv/config";
 import { errorHandler } from "./middleware/errors.js";
 import authRoutes from "./routes/auth.js";
 import userRoutes from "./routes/users.js";
+import menuRoutes from "./routes/menu.js";
 
 const app = express();
 app.use(express.json());
@@ -20,6 +21,7 @@ app.get("/api", (req, res) => res.json({ status: "ok" }));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/menu", menuRoutes);
 
 app.use((req, res) => res.status(404).json({ error: "Not found" }));
 app.use(errorHandler);

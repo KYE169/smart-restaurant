@@ -60,4 +60,47 @@ Content-Type: application/json
 ### Logout
 POST {{api}}/auth/logout
 
+
+### Menu (public, no login needed)
+GET {{api}}/menu
+
+### Desserts only
+GET {{api}}/menu?category=desserts
+
+### One dish
+GET {{api}}/menu/1
+
+### Dish that doesn't exist (404)
+GET {{api}}/menu/999
+
+### Admin adds a dish (log in as admin first!)
+POST {{api}}/menu
+Content-Type: application/json
+
+{ "name": "Butter Tart", "category": "desserts", "description": "Canadian classic", "ingredients": "pastry, butter, sugar", "dietary": "vegetarian", "price": 6.5 }
+
+### Bad price (400)
+POST {{api}}/menu
+Content-Type: application/json
+
+{ "name": "Free Food", "category": "desserts", "price": -1 }
+
+### Bad category (400)
+POST {{api}}/menu
+Content-Type: application/json
+
+{ "name": "Chips", "category": "snacks", "price": 3 }
+
+### Update dish 9
+PUT {{api}}/menu/9
+Content-Type: application/json
+
+{ "name": "Butter Tart", "category": "desserts", "price": 7 }
+
+### Toggle sold out
+PATCH {{api}}/menu/9/availability
+
+### Delete dish 9
+DELETE {{api}}/menu/9
+
 // test file
