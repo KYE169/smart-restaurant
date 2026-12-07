@@ -1,45 +1,24 @@
-import seedMenu from "./data/seedMenu";
-import { RESTAURANT, CATEGORIES } from "./config";
-import { money, capitalize } from "./utils/format";
-import { useEffect } from "react";
-import { createReservation, getReservations, updateReservationStatus, resetDemoData } from "./api/api";
-
+import { Routes, Route } from "react-router-dom";
+import Layout from "./components/Layout";
+import Home from "./pages/Home";
+import Menu from "./pages/Menu";
+import Cart from "./pages/Cart";
+import OrderTracking from "./pages/OrderTracking";
+import Reservations from "./pages/Reservations";
+import NotFound from "./pages/NotFound";
 
 function App() {
-  useEffect(() => {
-    async function test() {
-      await resetDemoData();
-      const booking = await createReservation({
-        name: "Test", date: "2026-12-20", time: "18:00", partySize: 4, eventType: "birthday",
-      });
-      console.log("New booking:", booking);
-      await updateReservationStatus(booking.id, "confirmed");
-      console.log("All bookings:", await getReservations());
-    }
-    test();
-  }, []);
-
   return (
-    <div className="container">
-      <h1>🌾 {RESTAURANT.name}</h1>
-      <p className="muted">{RESTAURANT.hours}</p>
-
-      {CATEGORIES.map((category) => (
-        <section key={category}>
-          <h2>{capitalize(category)}</h2>
-          <ul>
-            {seedMenu
-              .filter((item) => item.category === category)
-              .map((item) => (
-                <li key={item.id}>
-                  {item.emoji} {item.name} - {money(item.price)}
-                  {item.dietary.includes("vegan") && " 🌱"}
-                </li>
-              ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+    <Routes>
+      <Route path="/" element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="menu" element={<Menu />} />
+        <Route path="cart" element={<Cart />} />
+        <Route path="track" element={<OrderTracking />} />
+        <Route path="reservations" element={<Reservations />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   );
 }
 

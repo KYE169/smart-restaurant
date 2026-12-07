@@ -135,7 +135,7 @@ export async function getOrders() {
 
 export async function getOrder(id) {
   await delay();
-  const order = load(KEYS.orders, []).find((o) === Number(id));
+  const order = load(KEYS.orders, []).find((o) => o.id === Number(id));
   if (!order) throw new Error("Order not found");
   return order;
 }
