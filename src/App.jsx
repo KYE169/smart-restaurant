@@ -2,23 +2,30 @@ import seedMenu from "./data/seedMenu";
 import { RESTAURANT, CATEGORIES } from "./config";
 import { money, capitalize } from "./utils/format";
 import { useEffect } from "react";
-import { getMenu, createMenuItem, updateMenuItem, toggleAvailability, deleteMenuItem } from "./api/api";
+import { createOrder, getOrders, updateOrderStatus } from "./api/api";
 
 
 function App() {
-      useEffect(() => {
+        useEffect(() => {
     async function test() {
-      const added = await createMenuItem({
-        name: "Test Fries", category: "starters", emoji: "🍟",
-        description: "Just a test", ingredients: ["potato"],
-        price: "6.50", dietary: ["vegan"], available: true, popular: false,
+      const order = await createOrder({
+        type: "delivery",
+        customer: { name: "Test Customer", phone: "306-555-0100", address: "1 Test St" },
+        items: [
+          { id: 1, quantity: 5 },   // 2 × Crispy Calamari $13.50
+          { id: 13, quantity: 1 },  // 1 × Fresh Lemonade $4.50
+        ],
       });
-      console.log("1. Added:", added);
-      console.log("2. Toggled:", await toggleAvailability(added.id));
-      console.log("3. Updated:", await updateMenuItem(added.id, { price: 7 }));
-      await deleteMenuItem(added.id);
-      const menu = await getMenu();
-      console.log("4. Menu size after delete:", menu.length);
+      console.log("1. New order:", order);
+      console.log("2. Status changed:", await updateOrderStatus(order.id, "preparing"));
+
+      try {
+        await updateOrderStatus(order.id, "flying");
+      } catch (err) {
+        console.log("3. Expected error:", err.message);
+      }
+
+      console.log("4. All orders:", await getOrders());
     }
     test();
   }, []);
