@@ -6,7 +6,7 @@ export function httpError(status, message) {
 }
 
 export function requireFields(body = {}, fields) {
-    const missing = fields.filler((f) => body[f] === undefined || body[f] === "");
+    const missing = fields.filter((f) => body[f] === undefined || body[f] === "");
     if (missing.length > 0) throw httpError(400, `Missing fields: ${missing.join(", ")}`);
 }
 

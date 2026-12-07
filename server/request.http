@@ -1,9 +1,63 @@
 @api = http://localhost:5000/api
 
-### Health check
+###
 GET {{api}}
 
-### Unknown route (404)
+###
 GET {{api}}/nothing
+
+### Login as customer
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "customer@example.com", "password": "customer123" }
+
+### Who am I
+GET {{api}}/auth/me
+
+### Customer tries to list all users (403)
+GET {{api}}/users
+
+### Customer views own account (id 2)
+GET {{api}}/users/2
+
+### Customer tries to view the admin (403)
+GET {{api}}/users/1
+
+### Wrong password (401)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "customer@example.com", "password": "nope" }
+
+### Login as admin
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@prairietable.ca", "password": "admin123" }
+
+### Admin lists all users
+GET {{api}}/users
+
+### Register a new customer
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "name": "New Person", "email": "new@example.com", "password": "secret123" }
+
+### Register the same email again (409)
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "name": "New Person", "email": "new@example.com", "password": "secret123" }
+
+### Missing fields (400)
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "name": "No Email" }
+
+### Logout
+POST {{api}}/auth/logout
 
 // test file
