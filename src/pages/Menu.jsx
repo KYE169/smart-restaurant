@@ -5,11 +5,13 @@ import { capitalize } from "../utils/format";
 import { useNotify } from "../context/NotificationContext";
 import MenuItemCard from "../components/MenuItemCard";
 import MenuFilters from "../components/MenuFilters";
+import { useCart } from "../context/CartContext";
 
 function Menu() {
     const [menu, setMenu] = useState([]);
     const [loading, setLoading] = useState(true);
     const notify = useNotify();
+    const { addToCart } = useCart();
 
     const [filters, setFilters] = useState({
         search: "",
@@ -34,6 +36,7 @@ function Menu() {
 
     function handleAdd(item) {
         notify(`${item.name} added to cart`);
+        addToCart(item);
     }
 
     if (loading) return <p>Loading menu...</p>;

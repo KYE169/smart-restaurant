@@ -4,12 +4,15 @@ import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import App from "./App.jsx";
 import { NotificationProvider } from "./context/NotificationContext";
+import { CartProvider } from "./context/CartContext";
 
 createRoot(document.getElementById("root")).render(
-    <StrictMode>
+  <StrictMode>
     <BrowserRouter>
       <NotificationProvider>
-        <App />
+        <CartProvider>
+          <App />
+        </CartProvider>
       </NotificationProvider>
     </BrowserRouter>
   </StrictMode>,
