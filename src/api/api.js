@@ -18,6 +18,10 @@ function load(key, fallback) {
   return saved ? JSON.parse(saved) : fallback;
 }
 
+function save(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
 // wait a bit then loads menu
 export async function getMenu() {
   await delay();
@@ -34,6 +38,39 @@ export async function getMenuItem(id) {
   return item;
 }
 
-function save(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
+export async function createMenuItem(item) {
+  await delay();
+  const menu = load(KEYS.menu, seedMenu);
+  const nextID = Math.max(0, ...menu.map((m) => m.id)) + 1;
+  const newItem = {...item, id: nextID, price: Number(item.price)};
+  save(KEYS.menu,[...menu, newItem]);
+  return newItem;
+}
+
+
+export async function updateMenuItem(id, changes) {
+  await delay();
+  const menu = load(KEYS.menu, seedMenu);
+  const existing = menu.find((m) => m.id === Number(id));
+  if (! existing) throw new Error("menu item not found!!!");
+
+
+  const updated = {... existing, ... changes, id: existing.id};
+  updated.price = Number(updated.price);
+
+  save(KEYS.menu, menu.map((m) => (m.id === existing.id ? updated : m)));
+  return updated;
+}
+
+export async function toggleAvailability(id) {
+  const item = await getMenuItem(id);
+  return updateMenuItem(id, { available: !item.available });
+}
+
+export async function deleteMenuItem(id) {
+  await delay();
+  const menu = load(KEYS.menu, seedMenu);
+  const remaining = menu.filter((m) => m.id !== Number(id));
+  if (remaining.length === menu.length) throw new Error("Menu item not found");
+  save(KEYS.menu, remaining);
 }
