@@ -2,30 +2,19 @@ import seedMenu from "./data/seedMenu";
 import { RESTAURANT, CATEGORIES } from "./config";
 import { money, capitalize } from "./utils/format";
 import { useEffect } from "react";
-import { createOrder, getOrders, updateOrderStatus } from "./api/api";
+import { createReservation, getReservations, updateReservationStatus, resetDemoData } from "./api/api";
 
 
 function App() {
-        useEffect(() => {
+  useEffect(() => {
     async function test() {
-      const order = await createOrder({
-        type: "delivery",
-        customer: { name: "Test Customer", phone: "306-555-0100", address: "1 Test St" },
-        items: [
-          { id: 1, quantity: 5 },   // 2 × Crispy Calamari $13.50
-          { id: 13, quantity: 1 },  // 1 × Fresh Lemonade $4.50
-        ],
+      await resetDemoData();
+      const booking = await createReservation({
+        name: "Test", date: "2026-12-20", time: "18:00", partySize: 4, eventType: "birthday",
       });
-      console.log("1. New order:", order);
-      console.log("2. Status changed:", await updateOrderStatus(order.id, "preparing"));
-
-      try {
-        await updateOrderStatus(order.id, "flying");
-      } catch (err) {
-        console.log("3. Expected error:", err.message);
-      }
-
-      console.log("4. All orders:", await getOrders());
+      console.log("New booking:", booking);
+      await updateReservationStatus(booking.id, "confirmed");
+      console.log("All bookings:", await getReservations());
     }
     test();
   }, []);

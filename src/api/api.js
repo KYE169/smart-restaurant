@@ -135,7 +135,7 @@ export async function getOrders() {
 
 export async function getOrder(id) {
   await delay();
-  const order = load(KEYS.orders, []).find((0) === Number(id));
+  const order = load(KEYS.orders, []).find((o) === Number(id));
   if (!order) throw new Error("Order not found");
   return order;
 }
@@ -151,4 +151,42 @@ export async function updateOrderStatus(id, status) {
   const updated = { ...existing, status };
   save(KEYS.orders, orders.map((o) => (o.id === existing.id ? updated : o)));
   return updated;
+}
+
+
+export async function createReservation(data) {
+  await delay();
+
+  const reservations = load(KEYS.reservations, []);
+  const reservation = {
+    ...data,
+    id: nextId(reservations),
+    status: data.eventType === "none" ? "confirmed" : "pending",
+    createdAt: new Date().toISOString(),
+  };
+
+  save(KEYS.reservations, [...reservations, reservation]);
+  return reservation;
+}
+
+export async function getReservations() {
+  await delay();
+  return load(KEYS.reservations, [])
+}
+
+
+export async function updateReservationStatus(id, status) {
+  await delay();
+  const reservations = load(KEYS.reservations, []);
+  const updated = reservations.map((r) => (r.id == Number(id) ? {...r, status} : r));
+  save(KEYS.reservations, updated);
+}
+
+//reset key
+
+export async function resetDemoData() {
+  await delay();
+  localStorage.removeItem(KEYS.menu);
+  localStorage.removeItem(KEYS.orders);
+  localStorage.removeItem(KEYS.reservations);
 }
