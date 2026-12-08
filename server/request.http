@@ -103,4 +103,119 @@ PATCH {{api}}/menu/9/availability
 ### Delete dish 9
 DELETE {{api}}/menu/9
 
-// test file
+
+
+### Create order (log in as CUSTOMER first)
+POST {{api}}/orders
+Content-Type: application/json
+
+{ "type": "pickup", "items": [{ "menuItemId": 1, "quantity": 2 }, { "menuItemId": 8, "quantity": 1 }] }
+
+### View order 1
+GET {{api}}/orders/1
+
+### Change quantity (3 calamari)
+POST {{api}}/orders/1/items
+Content-Type: application/json
+
+{ "menuItemId": 1, "quantity": 3 }
+
+### Add a new item (1 pie)
+POST {{api}}/orders/1/items
+Content-Type: application/json
+
+{ "menuItemId": 6, "quantity": 1 }
+
+### Remove item 8 (lemonade)
+DELETE {{api}}/orders/1/items/8
+
+### Bad quantity (400)
+POST {{api}}/orders/1/items
+Content-Type: application/json
+
+{ "menuItemId": 1, "quantity": 0 }
+
+### Empty order (400)
+POST {{api}}/orders
+Content-Type: application/json
+
+{ "type": "pickup", "items": [] }
+
+### My orders
+GET {{api}}/orders
+
+### (ADMIN) change status
+PATCH {{api}}/orders/1/status
+Content-Type: application/json
+
+{ "status": "preparing" }
+
+### (ADMIN) bad status (400)
+PATCH {{api}}/orders/1/status
+Content-Type: application/json
+
+{ "status": "flying" }
+
+### (CUSTOMER) cancel: 409 once it is preparing
+DELETE {{api}}/orders/1
+
+
+
+
+### Book a table
+POST {{api}}/reservations
+Content-Type: application/json
+
+{ "date": "2027-01-15", "time": "18:00", "guests": 2 }
+
+### Overlapping time -> different table
+POST {{api}}/reservations
+Content-Type: application/json
+
+{ "date": "2027-01-15", "time": "18:30", "guests": 2 }
+
+### Birthday event (pending)
+POST {{api}}/reservations
+Content-Type: application/json
+
+{ "date": "2027-01-15", "time": "19:00", "guests": 10, "type": "birthday", "notes": "Cake at 8pm" }
+
+### Monday (400)
+POST {{api}}/reservations
+Content-Type: application/json
+
+{ "date": "2027-01-18", "time": "18:00", "guests": 2 }
+
+### Past date (400)
+POST {{api}}/reservations
+Content-Type: application/json
+
+{ "date": "2020-01-15", "time": "18:00", "guests": 2 }
+
+### My reservations
+GET {{api}}/reservations
+
+### Change reservation 1
+PUT {{api}}/reservations/1
+Content-Type: application/json
+
+{ "date": "2027-01-16", "time": "12:00", "guests": 3 }
+
+### Cancel reservation 1
+DELETE {{api}}/reservations/1
+
+### (admin) approve the event
+PATCH {{api}}/reservations/3/status
+Content-Type: application/json
+
+{ "status": "confirmed" }
+
+
+### (admin) dashboard
+GET {{api}}/admin/dashboard
+
+### AI assistant
+POST {{api}}/ai/chat
+Content-Type: application/json
+
+{ "message": "vegan dessert under $10" }

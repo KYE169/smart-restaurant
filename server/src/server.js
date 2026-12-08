@@ -5,6 +5,10 @@ import { errorHandler } from "./middleware/errors.js";
 import authRoutes from "./routes/auth.js";
 import userRoutes from "./routes/users.js";
 import menuRoutes from "./routes/menu.js";
+import orderRoutes from "./routes/orders.js";
+import reservationRoutes from "./routes/reservations.js";
+import adminRoutes from "./routes/admin.js";
+import aiRoutes from "./routes/ai.js";
 
 const app = express();
 app.use(express.json());
@@ -22,6 +26,10 @@ app.get("/api", (req, res) => res.json({ status: "ok" }));
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/menu", menuRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/api/reservations", reservationRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/ai", aiRoutes);
 
 app.use((req, res) => res.status(404).json({ error: "Not found" }));
 app.use(errorHandler);
