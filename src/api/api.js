@@ -42,6 +42,11 @@ async function request(path, method = "GET", body) {
 // "vegan,dairy-free" -> ["vegan", "dairy-free"]
 const toList = (text) => (text ? text.split(",").map((t) => t.trim()) : []);
 
+export const getMe = () => request("/auth/me");
+export const login = (form) => request("/auth/login", "POST", form);
+export const register = (form) => request("/auth/register", "POST", form);
+export const logout = () => request("/auth/logout", "POST");
+
 export async function getMenu() {
   const menu = await request("/menu");
   return menu.map((m) => ({
