@@ -1,19 +1,27 @@
 import { useState } from "react";
-import chatData from "../ai/chatData";
+import { askAI } from "../api/api";
 
 function Chatbot() {
     const [open, setOpen] = useState(false);
     const [input, setInput] = useState("");
     const [messages, setMessages] = useState([
-        { from: "bot", text: "Hi! Ask me about specials, vegetarian or gluten-free food, desserts or your last order." },
+        { from: "bot", text: "Hi! Tell me what you feel like, for example: vegan dessert under $10" },
     ]);
 
-    function handleSend(e) {
+    function addMessage(from, text) {
+        setMessages((prev) => [...prev, { from, text }]);
+    }
+
+    async function handleSend(e) {
         e.preventDefault();
-        const match = chatData.find((d) => input.toLowerCase().includes(d.keyword));
-        const reply = match ? match.answer : "Sorry, I don't know that one yet.";
-        setMessages([...messages, { from: "you", text: input }, { from: "bot", text: reply }]);
+        addMessage("you", input);
         setInput("");
+        try {
+            const data = await askAI(input);
+            addMessage("bot", data.reply);
+        } catch (err) {
+            addMessage("bot", err.message);
+        }
     }
 
     if (!open) {

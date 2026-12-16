@@ -48,3 +48,4 @@ export const updateReservationStatus = (id, status) => request(`/reservations/${
 
 // admin
 export const getDashboard = () => request("/admin/dashboard");
+export const askAI = (message) => request("/ai/chat", "POST", { message });
