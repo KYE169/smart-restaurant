@@ -9,7 +9,7 @@ export const CATEGORIES = ["starters", "mains", "desserts", "beverages"];
 
 export const DIETARY_OPTIONS = ["vegetarian", "vegan", "gluten-free", "dairy-free"];
 
-export const ORDER_STATUSES = ["received", "preparing", "ready", "delivered"];
+export const ORDER_STATUSES = ["received", "preparing", "ready", "delivered", "cancelled"];
 
 export const EVENT_TYPES = [
   { value: "regular", label: "Regular table booking" },
