@@ -12,7 +12,7 @@ export const DIETARY_OPTIONS = ["vegetarian", "vegan", "gluten-free", "dairy-fre
 export const ORDER_STATUSES = ["received", "preparing", "ready", "delivered"];
 
 export const EVENT_TYPES = [
-  { value: "none", label: "Regular table booking" },
+  { value: "regular", label: "Regular table booking" },
   { value: "birthday", label: "Birthday party" },
   { value: "corporate", label: "Corporate gathering" },
   { value: "anniversary", label: "Anniversary" },

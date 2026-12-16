@@ -82,7 +82,7 @@ function Admin() {
       <ul>
         {reservations.map((r) => (
           <li key={r.id}>
-            {r.name}, {r.partySize} guests, {r.date} {r.time} ({r.eventType}): {r.status}{" "}
+            {r.customer}, {r.guests} guests, {r.date} {r.time.slice(0, 5)} ({r.type}) {r.notes}: {r.status}{" "}
             {r.status === "pending" && (
               <button onClick={() => updateReservationStatus(r.id, "confirmed").then(loadAll)}>Approve</button>
             )}

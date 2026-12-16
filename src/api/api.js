@@ -2,7 +2,6 @@
 //stored in localstorage, means it will stay if refreshed
 
 import seedMenu from "../data/seedMenu";
-import { TAX_RATE, DELIVERY_FEE, ORDER_STATUSES } from "../config";
 
 
 const KEYS = {
@@ -23,10 +22,6 @@ function load(key, fallback) {
 function save(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
 }
-
-const nextId = (list, start = 0) => Math.max(start, ...list.map((x) => x.id)) + 1;
-const round = (n) => Math.round(n * 100) / 100;
-
 // sends a request to the backend
 async function request(path, method = "GET", body) {
   const res = await fetch(`/api${path}`, {
@@ -111,34 +106,11 @@ export const getOrders = () => request("/orders");
 export const getOrder = (id) => request(`/orders/${id}`);
 export const updateOrderStatus = (id, status) => request(`/orders/${id}/status`, "PATCH", { status });
 
-
-export async function createReservation(data) {
-  await delay();
-
-  const reservations = load(KEYS.reservations, []);
-  const reservation = {
-    ...data,
-    id: nextId(reservations),
-    status: data.eventType === "none" ? "confirmed" : "pending",
-    createdAt: new Date().toISOString(),
-  };
-
-  save(KEYS.reservations, [...reservations, reservation]);
-  return reservation;
-}
-
-export async function getReservations() {
-  await delay();
-  return load(KEYS.reservations, [])
-}
-
-
-export async function updateReservationStatus(id, status) {
-  await delay();
-  const reservations = load(KEYS.reservations, []);
-  const updated = reservations.map((r) => (r.id == Number(id) ? { ...r, status } : r));
-  save(KEYS.reservations, updated);
-}
+// Reservation stuff
+export const createReservation = (booking) => request("/reservations", "POST", booking);
+export const getReservations = () => request("/reservations");
+export const cancelReservation = (id) => request(`/reservations/${id}`, "DELETE");
+export const updateReservationStatus = (id, status) => request(`/reservations/${id}/status`, "PATCH", { status });
 
 //reset key
 

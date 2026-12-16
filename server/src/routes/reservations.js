@@ -66,7 +66,7 @@ router.get("/", async (req, res) => {
     const { id, role } = req.session.user;
     const [rows] =
         role === "admin"
-            ? await db.query("SELECT * FROM reservations ORDER BY date, time")
+            ? await db.query("SELECT r.*, u.name AS customer FROM reservations r JOIN users u ON u.id = r.user_id ORDER BY date, time")
             : await db.query("SELECT * FROM reservations WHERE user_id = ? ORDER BY date, time", [id]);
     res.json(rows);
 });

@@ -57,6 +57,7 @@ function mustBeEditable(order) {
 router.post("/", async (req, res) => {
     requireFields(req.body, ["type", "items"]);
     const { type, items, address } = req.body;
+    if (!Array.isArray(items) || items.length === 0) throw httpError(400, "Order needs at least one item");
     if (type === "delivery" && !address) throw httpError(400, "Delivery needs an address");
 
     const [result] = await db.query(
