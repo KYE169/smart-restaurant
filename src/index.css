@@ -1,12 +1,12 @@
 body {
     margin: 0;
     font-family: system-ui, sans-serif;
-    background: #faf7f2;
-    color: #2b2620;
+    background: #d1cabd;
+    color: #25211b;
 }
 
 button {
-    background: #b5532a;
+    background: #c95d30;
     color: white;
     border: none;
     padding: 6px 12px;

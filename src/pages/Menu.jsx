@@ -26,7 +26,8 @@ function Menu() {
             getMenu().then((data) => {
                 setMenu(data);
                 setLoading(false);
-            });
+            })
+            .catch((err) => notify(err.message, "error"));
         }
 
         loadMenu();                                   // load once now

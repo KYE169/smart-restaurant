@@ -27,10 +27,29 @@ function save(key, value) {
 const nextId = (list, start = 0) => Math.max(start, ...list.map((x) => x.id)) + 1;
 const round = (n) => Math.round(n * 100) / 100;
 
-// wait a bit then loads menu
+// sends a request to the backend
+async function request(path, method = "GET", body) {
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body && JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({ error: "Cannot reach the server" }));
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+
+// "vegan,dairy-free" -> ["vegan", "dairy-free"]
+const toList = (text) => (text ? text.split(",").map((t) => t.trim()) : []);
+
 export async function getMenu() {
-  await delay();
-  return load(KEYS.menu, seedMenu);
+  const menu = await request("/menu");
+  return menu.map((m) => ({
+    ...m,
+    price: Number(m.price),
+    ingredients: toList(m.ingredients),
+    dietary: toList(m.dietary),
+  }));
 }
 
 
