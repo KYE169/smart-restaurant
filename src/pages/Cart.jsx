@@ -51,7 +51,7 @@ function Cart() {
             <ul>
                 {cart.map((c) => (
                     <li key={c.id}>
-                        {c.emoji} {c.name} × {c.quantity} = {money(c.price * c.quantity)}{" "}
+                        {c.name} × {c.quantity} = {money(c.price * c.quantity)}{" "}
                         <button onClick={() => removeFromCart(c.id)}>Remove</button>
                     </li>
                 ))}

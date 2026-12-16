@@ -1,16 +1,59 @@
-# React + Vite
+# Prairie Table
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
-Currently, two official plugins are available:
+## Features
+- Menu with search, category, diet and price filters
+- Register and log in
+- Order for pickup or delivery, with live order tracking
+- Book tables and events, with a menu choice for events
+- Admin dashboard: edit the menu, watch orders, approve events
+- Menu assistant chatbot (rule-based, reads the live menu)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-## React Compiler
+Payment and delivery are simulated.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-## Expanding the Oxlint configuration
+## How it works
+React (port 5173) → Vite proxy `/api` → Express (port 5000) → MySQL
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+What is inside
+| `src/api`                 | one `request()` function for every API call   |
+| `src/context`             | logged-in user, cart, notifications           |
+| `src/pages`               | one file per page                             |
+| `server/src/routes`       | one router per resource                       |
+| `server/src/middleware`   | login and role checks, error handling         |
+| `server/db`                | tables and starting data                     |
+
+
+## Setup
+You need Node.js and MySQL.
+
+1. Run `server/db/schema.sql` in MySQL Workbench. It resets the `prairie_table` database.
+2. Copy `server/.env.example` to `server/.env` and fill in your MySQL password and a session secret.
+3. Start the backend:
+   ```
+   cd server
+   npm install
+   npm run seed
+   npm run dev
+   ```
+4. Start React in a second terminal, from the main folder:
+   ```
+   npm install
+   npm run dev
+   ```
+5. Open http://localhost:5173
+
+
+
+## Demo accounts
+| Admin     | admin@prairietable.ca | admin123      |
+| Customer  | customer@example.com  | customer123   |
+
+
+## Security
+- Passwords are hashed with bcrypt
+- Sessions use an httpOnly cookie
+- The backend checks roles: 401 if not logged in, 403 if not allowed
+- SQL uses `?` placeholders to stop SQL injection
+- Prices and booking rules are checked on the backend
