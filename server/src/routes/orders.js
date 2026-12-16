@@ -3,6 +3,8 @@ import db from "../db.js";
 import { httpError, requireFields } from "../middleware/errors.js";
 import { requireLogin, requireAdmin, checkOwner } from "../middleware/auth.js";
 
+const TAX_RATE = 0.05;
+const DELIVERY_FEE = 4.99;
 const router = Router();
 router.use(requireLogin);
 
@@ -31,14 +33,19 @@ async function setItem(orderId, menuItemId, quantity) {
 
 // Order + its items + total
 async function orderDetails(orderId) {
-    const [[order]] = await db.query("SELECT * FROM orders WHERE id = ?", [orderId]);
+    const [[order]] = await db.query(
+        "SELECT o.*, u.name AS customer FROM orders o JOIN users u ON u.id = o.user_id WHERE o.id = ?",
+        [orderId]
+    );
     const [items] = await db.query(
         `SELECT oi.menu_item_id, m.name, oi.quantity, oi.price
      FROM order_items oi JOIN menu_items m ON m.id = oi.menu_item_id
      WHERE oi.order_id = ?`,
         [orderId]
     );
-    const total = items.reduce((sum, i) => sum + Number(i.price) * i.quantity, 0);
+    const subtotal = items.reduce((sum, i) => sum + Number(i.price) * i.quantity, 0);
+    const delivery = order.type === "delivery" ? DELIVERY_FEE : 0;
+    const total = Number((subtotal * (1 + TAX_RATE) + delivery).toFixed(2));
     return { ...order, items, total };
 }
 
@@ -49,10 +56,13 @@ function mustBeEditable(order) {
 // Create: { "type": "pickup", "items": [{ "menuItemId": 1, "quantity": 2 }] }
 router.post("/", async (req, res) => {
     requireFields(req.body, ["type", "items"]);
-    const { type, items } = req.body;
-    if (!Array.isArray(items) || items.length === 0) throw httpError(400, "Order needs at least one item");
+    const { type, items, address } = req.body;
+    if (type === "delivery" && !address) throw httpError(400, "Delivery needs an address");
 
-    const [result] = await db.query("INSERT INTO orders (user_id, type) VALUES (?, ?)", [req.session.user.id, type]);
+    const [result] = await db.query(
+        "INSERT INTO orders (user_id, type, address) VALUES (?, ?, ?)",
+        [req.session.user.id, type, address || null]
+    );
     try {
         for (const i of items) await setItem(result.insertId, i.menuItemId, i.quantity);
     } catch (err) {
@@ -69,7 +79,7 @@ router.get("/", async (req, res) => {
         role === "admin"
             ? await db.query("SELECT * FROM orders ORDER BY id DESC")
             : await db.query("SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC", [id]);
-    res.json(orders);
+    res.json(await Promise.all(orders.map((o) => orderDetails(o.id))));
 });
 
 router.get("/:id", async (req, res) => {

@@ -106,76 +106,10 @@ export async function deleteMenuItem(id) {
 
 
 // ordering stuff sjhndiahfaspofpoasnf
-
-
-export async function createOrder(orderData) {
-  await delay();
-
-  if (orderData.items.length === 0) throw new Error("Cart cannot be empty");
-
-  const menu = load(KEYS.menu, seedMenu);
-  const orders = load(KEYS.orders, []);
-
-  const items = orderData.items.map((cartItem) => {
-    const menuItem = menu.find((m) => m.id === cartItem.id);
-    if (!menuItem || !menuItem.available) {
-      throw new Error("one or more of the item you selected is no longer availble");
-    }
-
-    return {
-      id: menuItem.id,
-      name: menuItem.name,
-      price: menuItem.price,
-      quantity: Number(cartItem.quantity),
-    }
-  });
-
-  const subtotal = round(items.reduce((sum, i) => sum + i.price * i.quantity, 0));
-  const tax = round(subtotal * TAX_RATE);
-  const deliveryFee = orderData.type === "delivery" ? DELIVERY_FEE : 0;
-
-  const order = {
-    id: nextId(orders, 1000),
-    type: orderData.type,             // "delivery" or "pickup"
-    customer: orderData.customer,     // { name, phone, address }
-    items,
-    subtotal,
-    tax,
-    deliveryFee,
-    total: round(subtotal + tax + deliveryFee),
-    status: ORDER_STATUSES[0],        // "received"
-    createdAt: new Date().toISOString(),
-  };
-
-  save(KEYS.orders, [...orders, order]);
-  return order;
-}
-
-export async function getOrders() {
-  await delay();
-  return load(KEYS.orders, []);
-}
-
-
-export async function getOrder(id) {
-  await delay();
-  const order = load(KEYS.orders, []).find((o) => o.id === Number(id));
-  if (!order) throw new Error("Order not found");
-  return order;
-}
-
-export async function updateOrderStatus(id, status) {
-  await delay();
-  if (!ORDER_STATUSES.includes(status)) throw new Error(`Invalid status: ${status}`);
-
-  const orders = load(KEYS.orders, []);
-  const existing = orders.find((o) => o.id === Number(id));
-  if (!existing) throw new Error("Order not found");
-
-  const updated = { ...existing, status };
-  save(KEYS.orders, orders.map((o) => (o.id === existing.id ? updated : o)));
-  return updated;
-}
+export const createOrder = (order) => request("/orders", "POST", order);
+export const getOrders = () => request("/orders");
+export const getOrder = (id) => request(`/orders/${id}`);
+export const updateOrderStatus = (id, status) => request(`/orders/${id}/status`, "PATCH", { status });
 
 
 export async function createReservation(data) {

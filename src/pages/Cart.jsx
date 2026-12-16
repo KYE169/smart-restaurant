@@ -10,7 +10,7 @@ function Cart() {
     const { cart, removeFromCart, clearCart } = useCart();
     const notify = useNotify();
     const navigate = useNavigate();
-    const [form, setForm] = useState({ name: "", phone: "", type: "pickup", address: "" });
+    const [form, setForm] = useState({ type: "pickup", address: "" });
 
     function handleChange(e) {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -21,8 +21,8 @@ function Cart() {
         try {
             const order = await createOrder({
                 type: form.type,
-                customer: { name: form.name, phone: form.phone, address: form.address },
-                items: cart,
+                address: form.address,
+                items: cart.map((c) => ({ menuItemId: c.id, quantity: c.quantity })),
             });
             clearCart();
             notify(`Order #${order.id} placed!`);
@@ -64,8 +64,7 @@ function Cart() {
 
             <h2>Checkout</h2>
             <form onSubmit={handleSubmit}>
-                <input name="name" placeholder="Your name" value={form.name} onChange={handleChange} required />
-                <input name="phone" placeholder="Phone" value={form.phone} onChange={handleChange} required />
+                <p>Payment is simulated: pay when you get your food.</p>
                 <select name="type" value={form.type} onChange={handleChange}>
                     <option value="pickup">Pickup</option>
                     <option value="delivery">Delivery</option>
