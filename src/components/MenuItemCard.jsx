@@ -2,8 +2,8 @@ import { money } from "../utils/format";
 
 function MenuItemCard({ item, onAdd }) {
     return (
-        <div>
-            <h3>{item.emoji} {item.name}</h3>
+        <div className="card">
+            <h3>{item.name}</h3>
             <p>{item.description}</p>
             <p className="muted">{item.ingredients.join(", ")}</p>
             <p>
